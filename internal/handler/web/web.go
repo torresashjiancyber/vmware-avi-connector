@@ -12,9 +12,9 @@ import (
 	"os"
 
 	"github.com/labstack/echo/v4"
+	"github.com/go-jose/go-jose/v4"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
-	"gopkg.in/square/go-jose.v2"
 )
 
 // WebhookService interfaces for the connector operation functions
@@ -92,7 +92,10 @@ func addPayloadEncryptionMiddleware(g *echo.Group) {
 			if err != nil {
 				return err
 			}
-			object, err := jose.ParseEncrypted(string(body))
+			// Accept common RSA key algorithms and content encryptions
+			keyAlgs := []jose.KeyAlgorithm{jose.RSA1_5, jose.RSA_OAEP, jose.RSA_OAEP_256}
+			contentEnc := []jose.ContentEncryption{jose.A128CBC_HS256, jose.A192CBC_HS384, jose.A256CBC_HS512, jose.A128GCM, jose.A192GCM, jose.A256GCM}
+			object, err := jose.ParseEncrypted(string(body), keyAlgs, contentEnc)
 			if err != nil {
 				return err
 			}
